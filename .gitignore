@@ -1,0 +1,22 @@
+# 빌드 결과물
+build/
+build-*/
+deploy/
+dist/
+
+# Qt Creator 개인 설정 (내 PC 경로가 들어 있음)
+CMakeLists.txt.user*
+*.user
+
+# 로컬 DB
+*.db
+*.sqlite
+
+# 테스트 결과
+test-results.txt
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.vs/
