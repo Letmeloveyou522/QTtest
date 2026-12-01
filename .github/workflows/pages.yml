@@ -1,45 +1,42 @@
-
-Pages
- · YML
 # main 브랜치에 푸시하면 WebAssembly로 빌드해서 GitHub Pages에 올린다.
 # → https://<깃허브아이디>.github.io/<레포이름>/ 에서 브라우저로 바로 실행
 # 처음 한 번: 레포 Settings → Pages → Source를 "GitHub Actions"로 바꿔야 한다.
 name: Web Demo (WebAssembly)
- 
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
- 
+
 permissions:
   contents: read
   pages: write
   id-token: write
- 
+
 concurrency:
   group: pages
   cancel-in-progress: true
- 
+
 env:
   QT_VERSION: '6.12.1'
   EMSDK_VERSION: '5.0.5'   # Qt 6.12가 요구하는 Emscripten 버전 (Qt 공식 문서 기준)
- 
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
- 
+
       - name: Emscripten 설치
         uses: mymindstorm/setup-emsdk@v14
         with:
           version: ${{ env.EMSDK_VERSION }}
- 
+
       - name: Python 3.12 고정 (최신 Python에서 Qt 설치 도구가 깨지는 것 방지)
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
- 
+
       - name: Qt (WebAssembly + 빌드용 데스크톱 Qt) 설치
         uses: jurplel/install-qt-action@v4
         with:
@@ -50,16 +47,16 @@ jobs:
           arch: wasm_singlethread
           extra: --autodesktop
           cache: true
- 
+
       - name: Ninja 설치
         run: sudo apt-get update && sudo apt-get install -y ninja-build
- 
+
       - name: 설치 경로 확인
         run: |
           echo "QT_ROOT_DIR=$QT_ROOT_DIR"
           ls "$(dirname "$QT_ROOT_DIR")"
           em++ --version | head -1
- 
+
       # qt-cmake 스크립트는 all_os 패키지에서 실행 권한이 빠져 있을 수 있어서(exit 126)
       # qt-cmake가 내부에서 하는 일(Qt 툴체인 파일 지정)을 cmake에 직접 넘긴다.
       - name: CMake 설정
@@ -70,10 +67,10 @@ jobs:
             -DBANK_BUILD_TESTS=OFF \
             -DCMAKE_TOOLCHAIN_FILE="$QT_ROOT_DIR/lib/cmake/Qt6/qt.toolchain.cmake" \
             -DQT_HOST_PATH="$(dirname "$QT_ROOT_DIR")/gcc_64"
- 
+
       - name: 빌드
         run: cmake --build build-wasm
- 
+
       - name: 배포 파일 정리
         run: |
           mkdir -p dist
@@ -82,11 +79,11 @@ jobs:
           cp build-wasm/qtloader.js dist/
           cp build-wasm/qtlogo.svg dist/ 2>/dev/null || true
           ls -la dist
- 
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
- 
+
   deploy:
     needs: build
     runs-on: ubuntu-24.04
