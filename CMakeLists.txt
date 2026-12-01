@@ -50,6 +50,22 @@ qt_add_executable(QtSimpleBank
 )
 target_link_libraries(QtSimpleBank PRIVATE bank_core Qt6::Widgets)
 
+# 웹(WebAssembly) 버전은 PC에 설치된 폰트를 쓸 수 없어서 한글 폰트를 앱 안에 넣는다.
+# 데스크톱은 OS 폰트(맑은 고딕 등)를 쓰므로 기본으로는 넣지 않는다.
+if(EMSCRIPTEN)
+    set(_embed_font_default ON)
+else()
+    set(_embed_font_default OFF)
+endif()
+option(BANK_EMBED_KOREAN_FONT "한글 폰트(나눔고딕)를 실행 파일에 포함" ${_embed_font_default})
+if(BANK_EMBED_KOREAN_FONT)
+    qt_add_resources(QtSimpleBank "fonts"
+        PREFIX "/"
+        FILES resources/fonts/NanumGothic-Regular.ttf
+    )
+    target_compile_definitions(QtSimpleBank PRIVATE BANK_EMBED_KOREAN_FONT)
+endif()
+
 set_target_properties(QtSimpleBank PROPERTIES
     WIN32_EXECUTABLE ON
     MACOSX_BUNDLE ON

@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
 
 env:
-  QT_VERSION: '6.12.1'   # 팀 공통 Qt 버전. 바꿀 때는 이 한 줄만 수정
+  QT_VERSION: '6.12.1'          # 팀 공통 Qt 버전 (Linux 테스트, 웹 빌드)
+  QT_VERSION_WINDOWS: '6.8.3'    # Windows exe 패키징용. 설치 도구가 6.12 Windows 패키지를 못 찾아서 LTS로 고정
 
 jobs:
   linux:
@@ -65,13 +66,13 @@ jobs:
         continue-on-error: true
         run: |
           pip install -q aqtinstall
-          aqt list-qt windows desktop --arch ${{ env.QT_VERSION }}
+          aqt list-qt windows desktop --arch ${{ env.QT_VERSION_WINDOWS }}
 
       - name: Qt 설치
         uses: jurplel/install-qt-action@v4
         with:
           setup-python: false
-          version: ${{ env.QT_VERSION }}
+          version: ${{ env.QT_VERSION_WINDOWS }}
           arch: win64_msvc2022_64
           cache: true
 

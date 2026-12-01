@@ -111,4 +111,9 @@ Qt Creator 하단 `Tests` 패널, 또는 빌드 폴더에서 `ctest --output-on-
 
 ### 웹 버전 제한
 - 새로고침하면 데이터가 처음 상태로 돌아갑니다. (브라우저 메모리에만 저장)
-- 첫 로딩에 몇 초 걸릴 수 있습니다.
+- 첫 로딩에 몇 초 걸릴 수 있습니다. (한글 폰트 포함)
+
+---
+
+## 라이선스 참고
+- 웹 버전에 포함된 한글 폰트: [나눔고딕](https://github.com/google/fonts/tree/main/ofl/nanumgothic) (SIL Open Font License 1.1, `resources/fonts/OFL.txt`)

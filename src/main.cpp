@@ -8,6 +8,8 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QFont>
+#include <QFontDatabase>
 #include <QStandardPaths>
 #include <memory>
 
@@ -33,6 +35,19 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("QtSimpleBank"));
     QApplication::setOrganizationName(QStringLiteral("QtSimpleBank"));
+
+#ifdef BANK_EMBED_KOREAN_FONT
+    // 웹 버전: 앱에 넣어둔 나눔고딕을 등록하고 기본 폰트로 지정 (안 하면 한글이 네모로 보임)
+    const int fontId = QFontDatabase::addApplicationFont(QStringLiteral(":/resources/fonts/NanumGothic-Regular.ttf"));
+    const QStringList families = QFontDatabase::applicationFontFamilies(fontId);
+    if (!families.isEmpty()) {
+        QFont font(families.first());
+        font.setPointSize(10);
+        QApplication::setFont(font);
+    } else {
+        qWarning("한글 폰트를 불러오지 못했습니다.");
+    }
+#endif
 
 #ifdef Q_OS_WASM
     const bool demoMode = true;   // 웹 버전은 새로고침하면 데이터가 사라지므로 항상 데모 데이터로 시작
