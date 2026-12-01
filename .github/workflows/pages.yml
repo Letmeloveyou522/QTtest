@@ -45,11 +45,21 @@ jobs:
       - name: Ninja 설치
         run: sudo apt-get update && sudo apt-get install -y ninja-build
 
-      - name: CMake 설정 (qt-cmake)
+      - name: 설치 경로 확인
         run: |
-          "$QT_ROOT_DIR/bin/qt-cmake" -S . -B build-wasm -G Ninja \
+          echo "QT_ROOT_DIR=$QT_ROOT_DIR"
+          ls "$(dirname "$QT_ROOT_DIR")"
+          em++ --version | head -1
+
+      # qt-cmake 스크립트는 all_os 패키지에서 실행 권한이 빠져 있을 수 있어서(exit 126)
+      # qt-cmake가 내부에서 하는 일(Qt 툴체인 파일 지정)을 cmake에 직접 넘긴다.
+      - name: CMake 설정
+        run: |
+          chmod -R +x "$QT_ROOT_DIR/bin" || true
+          cmake -S . -B build-wasm -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBANK_BUILD_TESTS=OFF \
+            -DCMAKE_TOOLCHAIN_FILE="$QT_ROOT_DIR/lib/cmake/Qt6/qt.toolchain.cmake" \
             -DQT_HOST_PATH="$(dirname "$QT_ROOT_DIR")/gcc_64"
 
       - name: 빌드
